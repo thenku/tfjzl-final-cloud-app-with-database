@@ -11,16 +11,22 @@ import logging
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 # Create your views here.
+from .models import Course, Enrollment, Submission  # make sure Submission is imported
 
-def submit(PARAM1, PARAM2):
-    course = get_object_or_404(MODEL, pk=PARAM2)
-    user = request.OBJECT
-    enrollment = Enrollment.objects.get(ARUGMENT1, ARUGMENT2)
-    submission = Submission.objects.create(ARGUMENT)
-    choices = extract_answers(ARGUMENT)
-    submission.choices.set(ARGUMENT)
+
+def submit(request, course_id):
+    course = get_object_or_404(Course, pk=course_id)
+    user = request.user
+    enrollment = Enrollment.objects.get(user=user, course=course)
+    submission = Submission.objects.create(enrollment=enrollment)
+    choices = extract_answers(request)
+    submission.choices.set(choices)
     submission_id = submission.id
-    return HttpResponseRedirect(reverse(viewname='onlinecourse:exam_result', args=(course_id, submission_id,)))
+    return HttpResponseRedirect(
+        reverse(
+            viewname="onlinecourse:exam_result", args=(course_id, submission_id)
+        )
+    )
 
 
 def show_exam_result(request, course_id, submission_id):
